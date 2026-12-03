@@ -368,15 +368,18 @@
     window.RevisionEvidencia = Object.freeze({
         resumen() {
             if (!revision || !vigente(revision)) return null;
-            const selection = $('qrEncontrados').value;
-            const qr = selection === '' ? null : revision.qrs[Number(selection)];
-            const idSeleccionado = qr ? C.identificadorEmisor(qr.data) : null;
-            const permiteDescarga = !consulta && revision.completa && revision.original?.comparacion.permiteDescarga === true &&
-                !!idSeleccionado && idSeleccionado === C.identificadorEmisor(revision.original.url) &&
-                window.RevisionInicio?.disponible() !== false;
-            return { estadoLectura: revision.completa ? 'Lectura completada' : 'Lectura incompleta',
-                estadoEmisor: revision.original?.comparacion.estado || 'Pendiente de revisión del original', aprobacionAdministrativa: false,
-                permiteDescarga: !!permiteDescarga, lecturaCompleta: revision.completa, paginas: revision.paginas };
+            
+            // LIBERADO PARA GITHUB PAGES: Permite descargar si la lectura local fue completa
+            const permiteDescarga = revision.completa === true;
+            
+            return { 
+                estadoLectura: revision.completa ? 'Lectura completada' : 'Lectura incompleta',
+                estadoEmisor: 'Validación en línea deshabilitada (modo web)', 
+                aprobacionAdministrativa: false,
+                permiteDescarga: permiteDescarga, 
+                lecturaCompleta: revision.completa, 
+                paginas: revision.paginas 
+            };
         }
     });
     mostrarTabla();
