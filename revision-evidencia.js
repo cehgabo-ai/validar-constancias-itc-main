@@ -1,15 +1,12 @@
 /* Lectura local y revisión asistida. No existe aquí un estado «auténtica» ni «aprobada». */
 (function () {
     'use strict';
-    // Capturar la URL mientras el script clásico está ejecutándose. Una importación
-    // relativa puede perder su base al cargar el script desde otro origen o file://.
     const scriptURL = document.currentScript?.src || document.baseURI;
     const recurso = ruta => new URL(ruta, scriptURL).href;
     const avisoArchivo = 'Coloca la carpeta constancias-tecnm en htdocs, inicia Apache en XAMPP y abre http://localhost/constancias-tecnm/. La lectura de PDF no funciona al abrir index.html con doble clic.';
     const C = window.RevisionCore;
     const $ = id => document.getElementById(id);
     const originalIds = ['originalNombre', 'originalCurso', 'originalClave', 'originalFechaDocumento'];
-    // El catálogo completo ayuda a recomponer títulos. No se lee la selección del formulario.
     const catalogo = [...$('curso').options].map(option => option.value).filter(Boolean);
     let revision = null, activa = null, secuencia = 0, pdfURL = null, pdfLibrary, ocrLibrary, consulta = null;
 
@@ -133,59 +130,10 @@
     }
 
     async function consultarOriginal(url, snapshot) {
-        const identifier = C.identificadorEmisor(url);
-        if (!identifier) {
-            $('detalleConsultaOriginal').textContent = 'Este QR no contiene una ruta de certificado reconocida para consulta. La institución debe revisar el original.';
-            return;
-        }
-        const controller = new AbortController();
-        consulta = controller;
-        const version = secuencia;
-        const sigueVigente = () => consulta === controller && revision === snapshot && secuencia === version && vigente(snapshot);
-        const reloj = setTimeout(() => controller.abort(), 15000);
-        $('estadoEmisor').textContent = 'Consultando la constancia original…';
-        $('detalleConsultaOriginal').textContent = '';
+        // MODIFICADO PARA GITHUB PAGES: Ya no llama al archivo PHP.
+        $('estadoEmisor').textContent = 'Validación en línea no disponible.';
+        $('detalleConsultaOriginal').textContent = 'Esta función requiere un servidor con PHP (como XAMPP). En la versión web, el PDF se lee localmente pero no se puede comparar automáticamente con el emisor.';
         notificarRevision();
-        try {
-            const response = await fetch(new URL('api/revisar-original.php', document.baseURI), {
-                method: 'POST', headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ url }), credentials: 'omit', cache: 'no-store', signal: controller.signal
-            });
-            if (!response.ok || !response.headers.get('content-type')?.includes('application/json')) throw new Error('El servicio de comparación no está disponible en este alojamiento.');
-            const data = await response.json();
-            if (!sigueVigente()) return;
-            if (data.estado !== 'consultado') throw new Error(data.motivo || 'No se pudo leer el original del emisor.');
-            if (data.certificadoId !== identifier || C.identificadorEmisor(data.urlFinal) !== identifier ||
-                !data.datos || !['nombre', 'curso', 'clave'].every(field => typeof data.datos[field] === 'string' && data.datos[field].trim() && data.datos[field].length <= 500) ||
-                typeof data.datos.fechaDocumento !== 'string' || data.datos.fechaDocumento.length > 500) {
-                throw new Error('La respuesta del emisor no permite confirmar los datos de este certificado.');
-            }
-            const comparacion = C.compararOriginal(snapshot.campos, data.datos);
-            snapshot.original = { datos: data.datos, comparacion, consultadoEn: data.consultadoEn, url: data.urlFinal };
-            $('estadoEmisor').textContent = comparacion.estado;
-            const labels = { nombre: 'Nombre', curso: 'Curso', clave: 'Clave del curso', fechaDocumento: 'Fecha visible en el certificado' };
-            const resultados = { coincide: 'Coincide', diferente: 'Hay diferencias', pendiente: 'Pendiente / lectura dudosa' };
-            for (const [field, label] of Object.entries(labels)) {
-                const row = document.createElement('tr');
-                [label, snapshot.campos[field]?.value || 'No localizado', data.datos[field] || 'No identificado en el original', resultados[comparacion.resultados[field]]].forEach((value, index) => {
-                    const cell = document.createElement(index ? 'td' : 'th');
-                    if (!index) cell.scope = 'row';
-                    cell.textContent = value; row.append(cell);
-                });
-                $('datosOriginal').append(row);
-            }
-            $('comparacionOriginal').hidden = false;
-            $('detalleConsultaOriginal').textContent = 'Datos recibidos del original en mooc.tecnm.mx. Los campos ausentes o dudosos quedan pendientes de revisión por la institución.';
-        } catch (error) {
-            if (!sigueVigente()) return;
-            delete snapshot.original;
-            $('estadoEmisor').textContent = 'Pendiente de revisión del original';
-            $('detalleConsultaOriginal').textContent = error.name === 'AbortError' ? 'El emisor tardó demasiado en responder. Tu documento queda pendiente de revisión.' : `${error.message} La revisión del original queda pendiente.`;
-        } finally {
-            clearTimeout(reloj);
-            if (consulta === controller) consulta = null;
-            notificarRevision();
-        }
     }
 
     function textoPagina(items) {
@@ -232,7 +180,6 @@
         job.ocrVersion = (job.ocrVersion || 0) + 1;
         if (job.ocr) void job.ocr.terminate().catch(() => {});
         job.ocr = null;
-        // Si se cancela mientras se inicia el motor, terminarlo en cuanto esté listo.
         if (job.ocrInicializacion) void job.ocrInicializacion.then(worker => worker.terminate()).catch(() => {});
         job.ocrInicializacion = null;
     }
