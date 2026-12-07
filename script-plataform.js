@@ -297,10 +297,7 @@ function generarPDF() {
                         </div>
                     </div>
                     
-                    <!-- LEYENDA SOLICITADA -->
-                    <div class="leyenda">
-                        (solo se aceptarán un máximo de 2 créditos moocs por alumno)
-                    </div>
+                    
 
                     <div class="c-c-p">
                         C. c. p. Minutario<br>
