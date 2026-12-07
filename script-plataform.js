@@ -202,7 +202,7 @@ function generarPDF() {
     
     const f = FORMATOS[document.getElementById('carrera').value];
     
-    // APLICAMOS EL FORMATO DE NOMBRE (Primera letra mayúscula)
+    // Formato de nombres (Primera letra mayúscula)
     const nombreJefe = capitalizarNombre(f.jefe);
     const nombreSubdirector = capitalizarNombre('DIEGO RAMÓN BRICEÑO DOMÍNGUEZ');
     const nombreDestinatario = capitalizarNombre('LUIS AARÓN CHULIM BACAB');
@@ -215,7 +215,7 @@ function generarPDF() {
     if (!ventana) return alert('Permite abrir una pestaña para descargar la constancia.');
     ventana.opener = null;
     
-    // DISEÑO DEL PDF (SIN CÓDIGO QR Y CON NOMBRES FORMATEADOS)
+    // DISEÑO DEL PDF (SIN CÓDIGO QR Y SIN LEYENDA)
     ventana.document.write(`
         <html>
         <head>
@@ -255,7 +255,6 @@ function generarPDF() {
                 .firma-titulo { font-size: 12pt; font-weight: bold; margin-bottom: 70px; }
                 
                 .c-c-p { font-size: 11pt; margin-top: 30px; }
-                .leyenda { font-size: 11pt; text-align: center; margin-top: 20px; font-style: italic; font-weight: bold; }
             </style>
         </head>
         <body>
@@ -275,7 +274,7 @@ function generarPDF() {
                         Constancia de Acreditación de Actividad Complementaria
                     </div>
 
-                    <!-- DESTINATARIO (Ahora con formato correcto) -->
+                    <!-- DESTINATARIO -->
                     <div class="destinatario">
                         ${nombreDestinatario}<br>
                         JEFE DEL DEPARTAMENTO DE SERVICIOS ESCOLARES<br>
@@ -291,7 +290,7 @@ function generarPDF() {
                         Se extiende la presente en la ciudad de Cancún, Quintana Roo a los ${parseInt(d)} días del mes de ${mesTexto} del ${y}.
                     </div>
 
-                    <!-- FIRMAS (Ahora con formato correcto) -->
+                    <!-- FIRMAS -->
                     <div class="firmas">
                         <div class="firma">
                             <div class="firma-titulo">ATENTAMENTE</div>
@@ -303,11 +302,6 @@ function generarPDF() {
                         </div>
                     </div>
                     
-                    <!-- LEYENDA SOLICITADA -->
-                    <div class="leyenda">
-                        (solo se aceptarán un máximo de 2 créditos moocs por alumno)
-                    </div>
-
                     <div class="c-c-p">
                         C. c. p. Minutario<br>
                         DRBD/JRBP/etg*
