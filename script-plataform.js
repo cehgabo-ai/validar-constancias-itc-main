@@ -18,6 +18,11 @@ const FORMATOS = {
     'Licenciatura en Administración': { jefe: 'JOSÉ ROMÁN BRACAMONTE PACHECO', cargo: 'JEFE DEL DEPTO. ECONÓMICO ADMINISTRATIVAS', departamento: 'Departamento de Ciencias Económico-Administrativas' }
 };
 
+// Función auxiliar para poner solo la primera letra en mayúscula
+function capitalizarNombre(texto) {
+    return texto.toLowerCase().replace(/(?:^|\s)\S/g, function(a) { return a.toUpperCase(); });
+}
+
 document.getElementById('fecha').valueAsDate = new Date();
 
 function evidenciaCoincide() {
@@ -84,7 +89,7 @@ function actualizarInfoFormato() {
     const info = document.getElementById('infoFormato');
     if (!carrera || !FORMATOS[carrera]) { info.innerHTML = 'ℹ️ Selecciona una carrera para ver quién firma la constancia.'; return; }
     const f = FORMATOS[carrera];
-    info.innerHTML = `<strong>Va firmado por:</strong> ${f.jefe}<br><strong>Cargo:</strong> ${f.cargo}<br><strong>Firma subdirector:</strong> Diego Ramón Briceño Domínguez`;
+    info.innerHTML = `<strong>Va firmado por:</strong> ${capitalizarNombre(f.jefe)}<br><strong>Cargo:</strong> ${f.cargo}<br><strong>Firma subdirector:</strong> Diego Ramón Briceño Domínguez`;
 }
 
 async function generarTodo() {
@@ -196,6 +201,12 @@ function generarPDF() {
     const fecha = document.getElementById('fecha').value;
     
     const f = FORMATOS[document.getElementById('carrera').value];
+    
+    // APLICAMOS EL FORMATO DE NOMBRE (Primera letra mayúscula)
+    const nombreJefe = capitalizarNombre(f.jefe);
+    const nombreSubdirector = capitalizarNombre('DIEGO RAMÓN BRICEÑO DOMÍNGUEZ');
+    const nombreDestinatario = capitalizarNombre('LUIS AARÓN CHULIM BACAB');
+
     const [y, m, d] = fecha.split('-');
     const meses = ['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
     const mesTexto = meses[parseInt(m) - 1];
@@ -204,7 +215,7 @@ function generarPDF() {
     if (!ventana) return alert('Permite abrir una pestaña para descargar la constancia.');
     ventana.opener = null;
     
-    // DISEÑO DEL PDF EXACTAMENTE IGUAL A LA IMAGEN
+    // DISEÑO DEL PDF (SIN CÓDIGO QR Y CON NOMBRES FORMATEADOS)
     ventana.document.write(`
         <html>
         <head>
@@ -213,7 +224,6 @@ function generarPDF() {
                 @page { margin: 0; size: letter; }
                 body { margin: 0; padding: 0; background: #fff; -webkit-print-color-adjust: exact; }
                 
-                /* TIPOGRAFÍA TIMES NEW ROMAN Y MÁRGENES */
                 .carta { 
                     width: 216mm; 
                     height: 279mm; 
@@ -221,7 +231,7 @@ function generarPDF() {
                     box-sizing: border-box; 
                     font-family: 'Times New Roman', Times, serif; 
                     color: #000; 
-                    font-size: 12pt; /* Tamaño de letra ajustado */
+                    font-size: 12pt; 
                     line-height: 1.4; 
                     display: flex;
                     flex-direction: column;
@@ -246,10 +256,6 @@ function generarPDF() {
                 
                 .c-c-p { font-size: 11pt; margin-top: 30px; }
                 .leyenda { font-size: 11pt; text-align: center; margin-top: 20px; font-style: italic; font-weight: bold; }
-                
-                .qr-box { position: absolute; bottom: 45mm; right: 20mm; text-align: center; }
-                .qr-box img { width: 80px; height: 80px; }
-                .qr-text { font-size: 9pt; margin-top: 5px; }
             </style>
         </head>
         <body>
@@ -269,46 +275,43 @@ function generarPDF() {
                         Constancia de Acreditación de Actividad Complementaria
                     </div>
 
-                    <!-- DESTINATARIO (SOLICITADO POR EL USUARIO) -->
+                    <!-- DESTINATARIO (Ahora con formato correcto) -->
                     <div class="destinatario">
-                        LUIS AARÓN CHULIM BACAB<br>
+                        ${nombreDestinatario}<br>
                         JEFE DEL DEPARTAMENTO DE SERVICIOS ESCOLARES<br>
                         PRESENTE
                     </div>
 
                     <!-- CUERPO DE LA CONSTANCIA -->
                     <div class="cuerpo">
-                        El que suscribe <strong>${f.jefe}</strong>, por este medio se permite hacer de su conocimiento que el (la) alumno (a) <strong>${nombre}</strong> con número de control <strong>${noControl}</strong> de la carrera de <strong>${carrera}</strong> ha ACREDITADO la Actividad Complementaria en los Eventos Académicos relacionado con la carrera Impartido por la Plataforma de Cursos ${plataforma}, <strong>${curso}</strong> con un nivel de desempeño EXCELENTE durante el periodo escolar agosto-diciembre ${y} con un valor de 1 crédito.
+                        El que suscribe <strong>${nombreJefe}</strong>, por este medio se permite hacer de su conocimiento que el (la) alumno (a) <strong>${nombre}</strong> con número de control <strong>${noControl}</strong> de la carrera de <strong>${carrera}</strong> ha ACREDITADO la Actividad Complementaria en los Eventos Académicos relacionado con la carrera Impartido por la Plataforma de Cursos ${plataforma}, <strong>${curso}</strong> con un nivel de desempeño EXCELENTE durante el periodo escolar agosto-diciembre ${y} con un valor de 1 crédito.
                     </div>
 
                     <div class="cuerpo">
                         Se extiende la presente en la ciudad de Cancún, Quintana Roo a los ${parseInt(d)} días del mes de ${mesTexto} del ${y}.
                     </div>
 
-                    <!-- FIRMAS -->
+                    <!-- FIRMAS (Ahora con formato correcto) -->
                     <div class="firmas">
                         <div class="firma">
                             <div class="firma-titulo">ATENTAMENTE</div>
-                            <div class="firma-linea">${f.jefe}<br>${f.cargo}</div>
+                            <div class="firma-linea">${nombreJefe}<br>${f.cargo}</div>
                         </div>
                         <div class="firma">
                             <div class="firma-titulo">Vo. Bo.</div>
-                            <div class="firma-linea">DIEGO RAMÓN BRICEÑO DOMÍNGUEZ<br>SUBDIRECTOR ACADÉMICO</div>
+                            <div class="firma-linea">${nombreSubdirector}<br>SUBDIRECTOR ACADÉMICO</div>
                         </div>
                     </div>
                     
-                    
+                    <!-- LEYENDA SOLICITADA -->
+                    <div class="leyenda">
+                        (solo se aceptarán un máximo de 2 créditos moocs por alumno)
+                    </div>
 
                     <div class="c-c-p">
                         C. c. p. Minutario<br>
                         DRBD/JRBP/etg*
                     </div>
-                </div>
-                
-                <!-- CÓDIGO QR (POSICIÓN ABSOLUTA) -->
-                <div class="qr-box">
-                    <img src="${qrDataURL}">
-                    <div class="qr-text">Folio: <strong>${folio}</strong><br>Valida en: itcancun.edu.mx/validar</div>
                 </div>
 
                 <!-- IMAGEN DE PIE DE PÁGINA -->
@@ -326,4 +329,4 @@ function generarPDF() {
             ventana.print();
         }, 1000);
     };
-                      }
+}
