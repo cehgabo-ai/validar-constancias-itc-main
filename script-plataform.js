@@ -18,7 +18,7 @@ const FORMATOS = {
     'Licenciatura en Administración': { jefe: 'JOSÉ ROMÁN BRACAMONTE PACHECO', cargo: 'JEFE DEL DEPTO. ECONÓMICO ADMINISTRATIVAS', departamento: 'Departamento de Ciencias Económico-Administrativas' }
 };
 
-// Función auxiliar para poner solo la primera letra en mayúscula
+// Función auxiliar para poner solo la primera letra en mayúscula (para el cuerpo del texto)
 function capitalizarNombre(texto) {
     return texto.toLowerCase().replace(/(?:^|\s)\S/g, function(a) { return a.toUpperCase(); });
 }
@@ -202,10 +202,13 @@ function generarPDF() {
     
     const f = FORMATOS[document.getElementById('carrera').value];
     
-    // Formato de nombres (Primera letra mayúscula)
+    // Variables para el texto del cuerpo (Primera letra mayúscula)
     const nombreJefe = capitalizarNombre(f.jefe);
-    const nombreSubdirector = capitalizarNombre('DIEGO RAMÓN BRICEÑO DOMÍNGUEZ');
     const nombreDestinatario = capitalizarNombre('LUIS AARÓN CHULIM BACAB');
+
+    // Variables para las firmas (FORZADAS A MAYÚSCULAS)
+    const firmaJefe = f.jefe.toUpperCase();
+    const firmaSubdirector = 'DIEGO RAMÓN BRICEÑO DOMÍNGUEZ'.toUpperCase();
 
     const [y, m, d] = fecha.split('-');
     const meses = ['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
@@ -215,7 +218,7 @@ function generarPDF() {
     if (!ventana) return alert('Permite abrir una pestaña para descargar la constancia.');
     ventana.opener = null;
     
-    // DISEÑO DEL PDF (SIN CÓDIGO QR Y SIN LEYENDA)
+    // DISEÑO DEL PDF
     ventana.document.write(`
         <html>
         <head>
@@ -254,16 +257,25 @@ function generarPDF() {
                 .firma-linea { border-top: 1px solid #000; padding-top: 5px; font-size: 11pt; font-weight: bold; line-height: 1.2; margin-top: 60px; }
                 .firma-titulo { font-size: 12pt; font-weight: bold; margin-bottom: 70px; }
                 
-                .c-c-p { font-size: 11pt; margin-top: 30px; }
+                .seccion-inferior {
+                    display: flex;
+                    justify-content: space-between;
+                    align-items: flex-end;
+                    margin-top: 20px;
+                }
+                
+                .c-c-p { font-size: 11pt; }
+                
+                .qr-box { text-align: center; }
+                .qr-box img { width: 80px; height: 80px; }
+                .qr-text { font-size: 8pt; margin-top: 5px; line-height: 1.2; }
             </style>
         </head>
         <body>
             <div class="carta">
-                <!-- IMAGEN DE ENCABEZADO -->
                 <img src="encabezado.png" class="header-img">
                 
                 <div class="contenido">
-                    <!-- ENCABEZADO DE TEXTO -->
                     <div class="institucion">
                         Instituto Tecnológico de Cancún<br>
                         Subdirección Académica<br>
@@ -274,14 +286,13 @@ function generarPDF() {
                         Constancia de Acreditación de Actividad Complementaria
                     </div>
 
-                    <!-- DESTINATARIO -->
                     <div class="destinatario">
                         ${nombreDestinatario}<br>
                         JEFE DEL DEPARTAMENTO DE SERVICIOS ESCOLARES<br>
                         PRESENTE
                     </div>
 
-                    <!-- CUERPO DE LA CONSTANCIA -->
+                    <!-- CUERPO: Nombre con primera letra mayúscula -->
                     <div class="cuerpo">
                         El que suscribe <strong>${nombreJefe}</strong>, por este medio se permite hacer de su conocimiento que el (la) alumno (a) <strong>${nombre}</strong> con número de control <strong>${noControl}</strong> de la carrera de <strong>${carrera}</strong> ha ACREDITADO la Actividad Complementaria en los Eventos Académicos relacionado con la carrera Impartido por la Plataforma de Cursos ${plataforma}, <strong>${curso}</strong> con un nivel de desempeño EXCELENTE durante el periodo escolar agosto-diciembre ${y} con un valor de 1 crédito.
                     </div>
@@ -290,25 +301,30 @@ function generarPDF() {
                         Se extiende la presente en la ciudad de Cancún, Quintana Roo a los ${parseInt(d)} días del mes de ${mesTexto} del ${y}.
                     </div>
 
-                    <!-- FIRMAS -->
+                    <!-- FIRMAS: Usando las variables forzadas a mayúsculas -->
                     <div class="firmas">
                         <div class="firma">
                             <div class="firma-titulo">ATENTAMENTE</div>
-                            <div class="firma-linea">${nombreJefe}<br>${f.cargo}</div>
+                            <div class="firma-linea">${firmaJefe}<br>${f.cargo.toUpperCase()}</div>
                         </div>
                         <div class="firma">
                             <div class="firma-titulo">Vo. Bo.</div>
-                            <div class="firma-linea">${nombreSubdirector}<br>SUBDIRECTOR ACADÉMICO</div>
+                            <div class="firma-linea">${firmaSubdirector}<br>SUBDIRECTOR ACADÉMICO</div>
                         </div>
                     </div>
                     
-                    <div class="c-c-p">
-                        C. c. p. Minutario<br>
-                        DRBD/JRBP/etg*
+                    <div class="seccion-inferior">
+                        <div class="c-c-p">
+                            C. c. p. Minutario<br>
+                            DRBD/JRBP/etg*
+                        </div>
+                        <div class="qr-box">
+                            <img src="${qrDataURL}">
+                            <div class="qr-text">Folio: <strong>${folio}</strong><br>Valida en: itcancun.edu.mx/validar</div>
+                        </div>
                     </div>
                 </div>
 
-                <!-- IMAGEN DE PIE DE PÁGINA -->
                 <img src="pie_pagina.png" class="footer-img">
             </div>
         </body>
